@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+dist/
+validation/
+*.log
+.env*
+*.jar
+*.zip
+.aura-updater/
