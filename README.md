@@ -52,6 +52,18 @@ The update includes Aura, Shared Waystones/Atlas, Trades, and their pinned
 dependencies. Third-party dependencies download directly from upstream; the base
 modpack is not republished here. `mod-baseline.json` in each release records the
 tested full mod inventory for troubleshooting. Additional mods are preserved.
+Release 6.4.8 also includes Create and an experimental community Forge backport
+of Create: Aeronautics, with Sable, Veil and the Oculus/Flywheel bridge. This is
+not an official Aeronautics release for Minecraft 1.20.1. The updater assembles
+its reviewed JAR from licensed code and 1,366 separately verified resources
+fetched directly from a pinned upstream commit. The first update takes longer;
+subsequent updates reuse the verified cache. No compiler or Git is required.
+Optional soundtrack files are excluded. Aura disables Veil's developer editor
+before initialization to preserve compatibility with Oculus across launchers.
+The updater also normalizes legacy MixinExtras dependency identifiers in
+Ars Nouveau 4.12.7 and Visuality 2.0.2. Classes, recipes and artwork are unchanged. This prevents
+Forge from loading two conflicting copies of the library, including on restart.
+
 This is a client updater; server operators retain their normal stop/backup/deploy
 workflow. It never connects to or restarts a server.
 

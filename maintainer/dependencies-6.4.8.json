@@ -1,0 +1,80 @@
+{
+  "create-1.20.1-6.0.8.jar": {
+    "url": "https://cdn.modrinth.com/data/LNytGWDc/versions/8amzvn9x/create-1.20.1-6.0.8.jar",
+    "sha256": "6fbb910c367dbce8e4fc7e5bf64b6edd4de980906ed00af8e47e4af843c0d9b0",
+    "size": 19170905,
+    "mod_ids": [
+      "create"
+    ],
+    "source": "Reviewed upstream dependency"
+  },
+  "oculus-flywheel-compat-Forge-2.0.3.jar": {
+    "url": "https://cdn.modrinth.com/data/ndHYMY2K/versions/dE1A45cG/oculus-flywheel-compat-Forge-2.0.3.jar",
+    "sha256": "f66f523553a14b07965f007c11dcb8624d4117025e4ce1ffd470171c6fda340e",
+    "size": 117226,
+    "mod_ids": [
+      "irisflw"
+    ],
+    "source": "Reviewed upstream dependency"
+  },
+  "sable-forge-1.20.1-2.0.5-port.1.jar": {
+    "url": "https://github.com/kokkas56/Sable-1.20.1-Forge/releases/download/v2.0.5-port.1-kokk.1/sable-forge-1.20.1-2.0.5-port.1.jar",
+    "sha256": "810e0a73bed5652f15a8f6254e248554d39a83742c1d5425139602e5c0e14b85",
+    "size": 13479295,
+    "mod_ids": [
+      "sable"
+    ],
+    "source": "Reviewed upstream dependency"
+  },
+  "Veil-forge-1.20.1-1.0.0.296-slim.jar": {
+    "url": "https://maven.blamejared.com/foundry/veil/Veil-forge-1.20.1/1.0.0.296/Veil-forge-1.20.1-1.0.0.296-slim.jar",
+    "sha256": "296c693c659a81b9baa0c778d29a5ab89c56bbb46b5245a3bc2213bd0485f492",
+    "size": 8212690,
+    "mod_ids": [
+      "veil"
+    ],
+    "source": "Reviewed upstream dependency"
+  },
+  "create-aeronautics-bundled-1.20.1-1.3.1-bk75.jar": {
+    "url": "https://github.com/samuelemarro/buried-kingdoms-updates/releases/download/v6.4.8/aeronautics-forge1201-assembly.json",
+    "sha256": "a0182ecd6ab66fc8170f2c6fec51e6259330bd72a4bd31ed6e5ed6f4939a5a2b",
+    "size": 24077380,
+    "mod_ids": [
+      "aeronautics_bundled"
+    ],
+    "source": "Locally assembled MIT code and directly upstream resources",
+    "assembly": {
+      "url": "https://github.com/samuelemarro/buried-kingdoms-updates/releases/download/v6.4.8/aeronautics-forge1201-assembly.json",
+      "sha256": "0969fdbd72dad84f5643ae20ddd19c977a4843732cd1de5ada003d29e322253b",
+      "size": 1289474
+    }
+  },
+  "ars_nouveau-1.20.1-4.12.7-bk75.jar": {
+    "url": "https://edge.forgecdn.net/files/6688/854/ars_nouveau-1.20.1-4.12.7-all.jar",
+    "sha256": "2cbca11cd17fd8692a209fd78313471be8aac4f46a837fa3bcff4cf70508b773",
+    "size": 23616906,
+    "mod_ids": [
+      "ars_nouveau"
+    ],
+    "source": "Upstream Ars Nouveau with normalized JarJar dependency identity",
+    "normalize_mixinextras": {
+      "url": "https://edge.forgecdn.net/files/6688/854/ars_nouveau-1.20.1-4.12.7-all.jar",
+      "sha256": "1f1debc282a0c379c1141f2840ea294eede6f6b544c589663f40bbe17b59a1af",
+      "size": 12430237
+    }
+  },
+  "visuality-forge-2.0.2-bk75.jar": {
+    "url": "https://edge.forgecdn.net/files/4684/840/visuality-forge-2.0.2.jar",
+    "sha256": "fee1bc213cc056c1e37bb027abeb4c073e23a56dcfcb6ad5085c157d90069314",
+    "size": 347564,
+    "mod_ids": [
+      "visuality"
+    ],
+    "source": "Upstream Visuality with normalized JarJar dependency identity",
+    "normalize_mixinextras": {
+      "url": "https://edge.forgecdn.net/files/4684/840/visuality-forge-2.0.2.jar",
+      "sha256": "336a9f11f9d55f2d600c56ec1a8dcba93b80534fc749b143096e129c9c9c985d",
+      "size": 215750
+    }
+  }
+}

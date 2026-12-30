@@ -18,10 +18,11 @@ CUSTOM = {'bk_realms', 'buriedkingdomssharedwaystones', 'buried_kingdoms_trades'
 SHADER = 'ComplementaryReimagined_r5.8.1_Aura-1.20.1-r3.zip'
 
 
-def build(instance, version, expected_hash, include_shader=True):
+def build(instance, version, expected_hash, include_shader=True, dependency_pins=None):
     out = ROOT / 'dist' / ('v' + version)
     out.mkdir(parents=True, exist_ok=True)
     profile = json.loads((instance / 'minecraftinstance.json').read_text(encoding='utf-8-sig'))
+    pins = json.loads(dependency_pins.read_text()) if dependency_pins else {}
     upstream = {a.get('installedFile', {}).get('fileName'): a.get('installedFile', {}).get('downloadUrl') for a in profile['installedAddons']}
     inventory, mod_files, embedded_providers = {}, {}, {}
     baseline = []
@@ -55,6 +56,8 @@ def build(instance, version, expected_hash, include_shader=True):
         raise ValueError('Aura version differs from release version')
     # Include mandatory dependency closure and the reviewed optional tree integration.
     needed = set(CUSTOM) | {'dynamictrees', 'dtnatures_spirit'}
+    for pinned in pins.values():
+        needed.update(pinned['mod_ids'])
     queue = list(needed)
     while queue:
         mod = queue.pop()
@@ -77,6 +80,11 @@ def build(instance, version, expected_hash, include_shader=True):
             shutil.copy2(jar, out / name)
             record['url'] = base + urllib.parse.quote(name)
             record['source'] = 'Aura release'
+        elif name in pins:
+            pin = pins[name]
+            if any(pin[k] != record[k] for k in ('sha256', 'size', 'mod_ids')):
+                raise ValueError(f'Reviewed dependency differs from source: {name}')
+            record.update({k: pin[k] for k in ('url', 'source', 'assembly', 'normalize_mixinextras') if k in pin})
         else:
             if not upstream.get(name):
                 raise ValueError(f'No upstream download URL recorded for {name}')
@@ -97,7 +105,7 @@ def build(instance, version, expected_hash, include_shader=True):
         raise ValueError('Review new Aura config keys before publishing')
     shutil.copy2(config, out / config.name)
     files.append({'path': 'config/' + config.name, 'sha256': sha(config), 'size': config.stat().st_size, 'url': base + config.name, 'policy': 'create-only', 'source': 'Aura defaults'})
-    manifest = {'schema': 1, 'minimum_updater': 1, 'version': version, 'minecraft': '1.20.1', 'forge_versions': ['47.4.21', '47.4.22'], 'base_pack': 'Existing Buried Kingdoms instance', 'files': files}
+    manifest = {'schema': 1, 'minimum_updater': 2 if any(f.get('assembly') or f.get('normalize_mixinextras') for f in files) else 1, 'version': version, 'minecraft': '1.20.1', 'forge_versions': ['47.4.21', '47.4.22'], 'base_pack': 'Existing Buried Kingdoms instance', 'files': files}
     validate_manifest(manifest)
     (out / 'manifest.json').write_bytes(json_bytes(manifest))
     (out / 'mod-baseline.json').write_bytes(json_bytes({'version': version, 'purpose': 'Read-only reference inventory; not an instruction to remove additional mods', 'files': baseline}))
@@ -107,11 +115,13 @@ def build(instance, version, expected_hash, include_shader=True):
     # stable.json is promoted separately after the release downloads are verified.
     (out / 'stable-candidate.json').write_bytes(json_bytes(pointer))
     shutil.copy2(ROOT / 'update.py', out / 'update.py')
+    shutil.copy2(ROOT / 'assemble.py', out / 'assemble.py')
+    shutil.copy2(ROOT / 'jar_compat.py', out / 'jar_compat.py')
     shutil.copy2(ROOT / 'README.md', out / 'INSTALL.md')
     with zipfile.ZipFile(out / 'buried-kingdoms-updater.zip', 'w', zipfile.ZIP_DEFLATED) as z:
-        for rel in ['update.py', 'README.md', 'skills/buried-kingdoms-update/SKILL.md']:
+        for rel in ['update.py', 'assemble.py', 'jar_compat.py', 'README.md', 'skills/buried-kingdoms-update/SKILL.md']:
             z.write(ROOT / rel, rel)
-    allowed = {Path(x['path']).name for x in files if x['source'] != 'CurseForge upstream'} | {'manifest.json', 'mod-baseline.json', 'stable-candidate.json', 'update.py', 'INSTALL.md', 'buried-kingdoms-updater.zip', 'SHA256SUMS.txt'}
+    allowed = {Path(x['path']).name for x in files if x['source'] != 'CurseForge upstream'} | {'manifest.json', 'mod-baseline.json', 'stable-candidate.json', 'update.py', 'assemble.py', 'jar_compat.py', 'INSTALL.md', 'buried-kingdoms-updater.zip', 'SHA256SUMS.txt', 'aeronautics-forge1201-code-bk75.zip', 'aeronautics-forge1201-assembly.json', 'THIRD-PARTY-NOTICES.md'}
     if {p.name for p in out.iterdir()} - allowed:
         raise ValueError('Unexpected files in release output; review before publishing')
     checks = ''.join(f'{sha(p)}  {p.name}\n' for p in sorted(out.iterdir()) if p.is_file() and p.name not in ['SHA256SUMS.txt', 'stable-candidate.json'])
@@ -124,5 +134,6 @@ if __name__ == '__main__':
     parser.add_argument('--instance', required=True, type=Path)
     parser.add_argument('--version', required=True)
     parser.add_argument('--verified-aura-sha256', required=True)
+    parser.add_argument('--dependency-pins', type=Path, help='Explicitly reviewed dependency URLs, hashes and assembly recipe')
     args = parser.parse_args()
-    build(args.instance, args.version, args.verified_aura_sha256)
+    build(args.instance, args.version, args.verified_aura_sha256, dependency_pins=args.dependency_pins)

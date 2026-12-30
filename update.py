@@ -124,7 +124,7 @@ def load_manifest(local=None, release=None):
 
 
 def validate_manifest(m):
-    if m.get('schema') != 1 or m.get('minimum_updater', 1) > 1:
+    if m.get('schema') != 1 or m.get('minimum_updater', 1) > 2:
         raise UpdateError('Unsupported manifest; download the current updater')
     if not re.fullmatch(r'\d+\.\d+\.\d+(?:[-.][A-Za-z0-9]+)*', m.get('version', '')):
         raise UpdateError('Invalid release version')
@@ -140,6 +140,15 @@ def validate_manifest(m):
         if not re.fullmatch('[a-f0-9]{64}', item.get('sha256', '')) or item.get('size', -1) < 0:
             raise UpdateError('Invalid file checksum or size')
         https_request(item['url'])
+        if item.get('assembly'):
+            a = item['assembly']
+            https_request(a['url'])
+            if not re.fullmatch('[a-f0-9]{64}', a.get('sha256', '')) or not 0 <= a.get('size', -1) <= 8 * 1024 * 1024:
+                raise UpdateError('Invalid assembly recipe checksum or size')
+        if item.get('normalize_mixinextras'):
+            source=item['normalize_mixinextras'];https_request(source['url'])
+            if not re.fullmatch('[a-f0-9]{64}',source.get('sha256','')) or source.get('size',-1)<0:
+                raise UpdateError('Invalid dependency-normalization source')
         ids = set(item.get('mod_ids', []))
         if mod_ids & ids:
             raise UpdateError('Duplicate managed mod identity')
@@ -177,6 +186,23 @@ def download(item, cache):
         except UpdateError:
             target.unlink()
     cache.mkdir(parents=True, exist_ok=True)
+    if item.get('normalize_mixinextras'):
+        from jar_compat import normalize_mixinextras
+        source=download(dict(item['normalize_mixinextras'],path='original-dependency.jar'),cache)
+        result=normalize_mixinextras(source.read_bytes())
+        if len(result)!=item['size'] or hashlib.sha256(result).hexdigest()!=item['sha256']:
+            raise UpdateError('Normalized dependency checksum mismatch')
+        atomic_bytes(target,result);verify_artifact(target,item);return target
+    if item.get('assembly'):
+        from assemble import assemble
+        recipe_path = download(dict(item['assembly'], path='assembly-recipe.json'), cache)
+        recipe = json.loads(recipe_path.read_text())
+        result = assemble(recipe, cache, download, https_request, UpdateError)
+        if len(result) != item['size'] or hashlib.sha256(result).hexdigest() != item['sha256']:
+            raise UpdateError('Assembled JAR checksum mismatch; no game files changed')
+        atomic_bytes(target, result)
+        verify_artifact(target, item)
+        return target
     fd, temporary = tempfile.mkstemp(prefix='download-', dir=cache)
     try:
         with os.fdopen(fd, 'wb') as out, urllib.request.urlopen(https_request(item['url']), timeout=90) as response:
@@ -364,6 +390,12 @@ def apply(instance, p, cache, check_game=game_closed):
         cache.mkdir(parents=True, exist_ok=True)
         for rel, item in p['artifacts'].items():
             print(f'Preparing {rel}', flush=True)
+            if item.get('normalize_mixinextras'):
+                source=item['normalize_mixinextras'];base_cache=cache/source['sha256']
+                if not base_cache.exists():
+                    for existing in (instance/'mods').glob('*.jar'):
+                        if existing.stat().st_size==source['size'] and sha(existing)==source['sha256']:
+                            atomic_copy(existing,base_cache);break
             # Reuse an identical installed JAR even when its filename differs.
             cached = cache / item['sha256']
             if not cached.exists():
