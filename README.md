@@ -4,6 +4,12 @@ Install the tested Aura release into an **existing Buried Kingdoms instance**.
 Downloads are public: no GitHub account, Tailscale, SSH, or compilation needed.
 The supported baseline is Minecraft **1.20.1**, Forge **47.4.21 or 47.4.22**.
 
+Aura **6.4.9** enriches Porcelain Dominion with six woodland/shore treatments,
+more groundcover and cave greenery, and habitat-specific passive wildlife.
+New vegetation appears in newly explored chunks; small animal groups can also
+populate visited wilderness. Existing builds, terrain and progress are preserved.
+There is no dimension reset in this update.
+
 ## Use Codex
 
 Give Codex this repository URL and say:
